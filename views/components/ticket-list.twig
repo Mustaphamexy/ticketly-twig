@@ -1,0 +1,12 @@
+{# ticket-list.twig #}
+{% if tickets|length == 0 %}
+  <div class="text-center py-16">
+    <p class="text-slate-400 text-lg">No tickets yet. Create one to get started!</p>
+  </div>
+{% else %}
+  <div class="space-y-4">
+    {% for ticket in tickets %}
+      {% include 'components/ticket-card.twig' with { ticket: ticket } %}
+    {% endfor %}
+  </div>
+{% endif %}

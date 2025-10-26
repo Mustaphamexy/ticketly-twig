@@ -1,0 +1,68 @@
+<header class="bg-white/10 backdrop-blur-md sticky top-0 z-50">
+  <div class="max-w-[1440px] mx-auto px-4 py-4 flex justify-between items-center">
+    <a href="/" class="flex items-center gap-2">
+      <div class="w-10 h-10 bg-primary-500 rounded-lg flex items-center justify-center">
+        <span class="text-white font-bold text-lg">T</span>
+      </div>
+      <span class="text-white font-bold text-xl hidden sm:inline">Ticketly</span>
+    </a>
+
+    <nav class="flex items-center gap-8">
+      {% if not currentUser %}
+        <a href="/" class="text-white/70 hover:text-white transition-colors {% if path == '/' %}text-white font-semibold{% endif %}">
+          Home
+        </a>
+        <a href="/auth/login" class="text-white/70 hover:text-white transition-colors">
+          Login
+        </a>
+        <a href="/auth/signup" class="px-4 py-2 bg-primary-500 hover:bg-primary-600 text-white rounded-lg transition-colors">
+          Sign Up
+        </a>
+      {% else %}
+        <a href="/dashboard" class="px-4 py-2 bg-primary-500 hover:bg-primary-600 text-white rounded-lg transition-colors font-medium">
+          Dashboard
+        </a>
+
+        <div class="relative">
+          <button 
+            onclick="toggleDropdown()"
+            class="w-10 h-10 bg-primary-500 hover:bg-primary-600 text-white rounded-full flex items-center justify-center font-bold transition-colors"
+            title="{{ currentUser.name }}"
+            id="userMenuButton"
+          >
+            {{ currentUser.name|slice(0, 2)|upper }}
+          </button>
+
+          <!-- Dropdown menu -->
+          <div id="userDropdown" class="hidden absolute right-0 mt-2 w-48 bg-white/95 backdrop-blur-md rounded-lg shadow-lg border border-white/20 overflow-hidden">
+            <div class="px-4 py-3 border-b border-white/10">
+              <p class="text-gray-800 font-semibold text-sm">{{ currentUser.name }}</p>
+            </div>
+            <form action="/auth/logout" method="POST" class="m-0">
+              <button type="submit" class="w-full text-left px-4 py-2 text-gray-800 hover:bg-primary-100 transition-colors text-sm">
+                Logout
+              </button>
+            </form>
+          </div>
+        </div>
+      {% endif %}
+    </nav>
+  </div>
+</header>
+
+<script>
+function toggleDropdown() {
+  const dropdown = document.getElementById('userDropdown');
+  dropdown.classList.toggle('hidden');
+}
+
+// Close dropdown when clicking outside
+document.addEventListener('click', function(event) {
+  const dropdown = document.getElementById('userDropdown');
+  const button = document.getElementById('userMenuButton');
+  
+  if (dropdown && button && !button.contains(event.target) && !dropdown.contains(event.target)) {
+    dropdown.classList.add('hidden');
+  }
+});
+</script>

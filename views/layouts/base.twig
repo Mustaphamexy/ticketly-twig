@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ title|default('Ticketly') }}</title>
+  <link rel="stylesheet" href="/css/main.css">
+  {% block head %}{% endblock %}
+</head>
+<body class="min-h-screen bg-background">
+  {% include 'partials/header.twig' %}
+  
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+  
+  {% include 'partials/footer.twig' %}
+  
+  <!-- Toast notification -->
+  {% if success %}
+    {% include 'partials/toast.twig' with { type: 'success', message: success } %}
+  {% endif %}
+  {% if error %}
+    {% include 'partials/toast.twig' with { type: 'error', message: error } %}
+  {% endif %}
+  
+  <script src="/js/main.js"></script>
+  <script src="/js/toast.js"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

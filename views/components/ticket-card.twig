@@ -1,0 +1,138 @@
+{# ticket-card.twig #}
+{% set priorityColors = {
+  'low': 'bg-blue-500/20 text-blue-300 border-blue-500/30',
+  'medium': 'bg-yellow-500/20 text-yellow-300 border-yellow-500/30',
+  'high': 'bg-red-500/20 text-red-300 border-red-500/30'
+} %}
+
+{% set statusColors = {
+  'open': 'bg-green-500/20 text-green-300',
+  'in_progress': 'bg-amber-500/20 text-amber-300',
+  'closed': 'bg-gray-500/20 text-gray-300'
+} %}
+
+<div class="bg-white/5 border border-white/10 rounded-lg p-6 hover:bg-white/10 transition-colors">
+  <div class="flex justify-between items-start mb-4">
+    <div class="flex-1">
+      <h3 class="text-white font-semibold text-lg mb-2">{{ ticket.title }}</h3>
+      <p class="text-white/70 text-sm">{{ ticket.description }}</p>
+    </div>
+    <div class="flex gap-2">
+      <button
+        onclick="editTicket({{ ticket.id }}, '{{ ticket.title|escape('js') }}', '{{ ticket.description|escape('js') }}', '{{ ticket.priority }}', '{{ ticket.category }}', '{{ ticket.status }}')"
+        class="px-3 py-1 bg-blue-500/20 text-blue-300 rounded hover:bg-blue-500/30 transition-colors text-sm"
+      >
+        Edit
+      </button>
+      <button
+        onclick="openModal('Delete Ticket', 'Are you sure you want to delete this ticket? This action cannot be undone.', '/dashboard/tickets/{{ ticket.id }}/delete', true)"
+        class="px-3 py-1 bg-red-500/20 text-red-300 rounded hover:bg-red-500/30 transition-colors text-sm"
+      >
+        Delete
+      </button>
+    </div>
+  </div>
+
+  <div class="flex gap-3 flex-wrap">
+    <span class="px-3 py-1 rounded-full text-xs font-medium border {{ priorityColors[ticket.priority] }}">
+      {{ ticket.priority|capitalize }}
+    </span>
+    <span class="px-3 py-1 rounded-full text-xs font-medium {{ statusColors[ticket.status] }}">
+      {{ ticket.status|replace({'_': ' '})|capitalize }}
+    </span>
+    <span class="px-3 py-1 rounded-full text-xs font-medium bg-white/10 text-white/70">{{ ticket.category }}</span>
+  </div>
+</div>
+
+{# ================================= #}
+{# ticket-form.twig #}
+<form id="ticketForm" method="POST" class="space-y-4">
+  <input type="hidden" name="ticketId" id="ticketId" value="">
+  
+  <div>
+    <label class="block text-white font-medium mb-2">Title</label>
+    <input
+      type="text"
+      name="title"
+      id="title"
+      required
+      class="w-full px-4 py-2 rounded-lg bg-white/10 border border-white/20 text-white placeholder-white/50 focus:outline-none focus:border-primary-400"
+      placeholder="Ticket title"
+    />
+  </div>
+
+  <div>
+    <label class="block text-white font-medium mb-2">Description</label>
+    <textarea
+      name="description"
+      id="description"
+      required
+      class="w-full px-4 py-2 rounded-lg bg-white/10 border border-white/20 text-white placeholder-white/50 focus:outline-none focus:border-primary-400"
+      rows="4"
+      placeholder="Describe your ticket"
+    ></textarea>
+  </div>
+
+  <div class="grid grid-cols-2 gap-4">
+    <div>
+      <label class="block text-white font-medium mb-2">Priority</label>
+      <select
+        name="priority"
+        id="priority"
+        class="w-full px-4 py-2 rounded-lg bg-white/10 border border-white/20 text-white focus:outline-none focus:border-primary-400"
+      >
+        <option value="low" class="text-black">Low</option>
+        <option value="medium" class="text-black" selected>Medium</option>
+        <option value="high" class="text-black">High</option>
+      </select>
+    </div>
+
+    <div>
+      <label class="block text-white font-medium mb-2">Category</label>
+      <select
+        name="category"
+        id="category"
+        class="w-full px-4 py-2 rounded-lg bg-white/10 border border-white/20 text-white focus:outline-none focus:border-primary-400"
+      >
+        <option value="general" class="text-black" selected>General</option>
+        <option value="bug" class="text-black">Bug</option>
+        <option value="feature" class="text-black">Feature</option>
+        <option value="support" class="text-black">Support</option>
+      </select>
+    </div>
+  </div>
+
+  <div>
+    <label class="block text-white font-medium mb-2">Status</label>
+    <select
+      name="status"
+      id="status"
+      class="w-full px-4 py-2 rounded-lg bg-white/10 border border-white/20 text-white focus:outline-none focus:border-primary-400"
+    >
+      <option value="open" class="text-black" selected>Open</option>
+      <option value="in_progress" class="text-black">In Progress</option>
+      <option value="closed" class="text-black">Closed</option>
+    </select>
+  </div>
+
+  <button
+    type="submit"
+    class="w-full py-2 bg-primary-500 hover:bg-primary-600 text-white font-semibold rounded-lg transition-all duration-300"
+  >
+    <span id="formSubmitText">Create Ticket</span>
+  </button>
+</form>
+
+{# ================================= #}
+{# ticket-list.twig #}
+{% if tickets|length == 0 %}
+  <div class="text-center py-12">
+    <p class="text-white/70 text-lg">No tickets yet. Create one to get started!</p>
+  </div>
+{% else %}
+  <div class="space-y-4">
+    {% for ticket in tickets %}
+      {% include 'components/ticket-card.twig' with { ticket: ticket } %}
+    {% endfor %}
+  </div>
+{% endif %}
